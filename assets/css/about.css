@@ -1,0 +1,33 @@
+/*
+ * about.html 専用样式（中文注释版）
+ * ============================================================================
+ * 【页面结构】
+ *   1280px 坐标画布（.about-page）
+ *   ├─ 底图 assets/images/about-bg.webp（色块、装饰）
+ *   ├─ 团队照片（.replaceable-photo，独立图片文件）
+ *   └─ .desktop-text-layer  导航、标题、正文、页尾等可编辑文字
+ *
+ * 【可替换图片】
+ *   团队照片已独立为 assets/images/team-1.jpg ~ team-5.jpg 与
+ *   development-meeting.jpg，直接覆盖同名文件即可替换，无需改 HTML / CSS。
+ * ============================================================================
+ */
+
+/* 本页画布高度（设计稿原始高度）。 */
+.about-page { aspect-ratio: 1280 / 5957; }
+.about-page .desktop-canvas-inner,
+.about-page .desktop-graphics,
+.about-page .desktop-text-layer { height: 5957px; }
+.about-page .desktop-graphics { object-fit: cover; }
+
+/* 文字层里的链接：显示手型光标，悬停加下划线。 */
+.about-page .pdf-text[href] { cursor: pointer; }
+.about-page .pdf-nav-item:hover,
+.about-page .pdf-footer-link:hover { text-decoration: underline; }
+
+/* 电话胶囊与返回顶部热区需盖在文字层之上。 */
+.about-page .pdf-phone-hotspot { z-index: 9; }
+.about-page .desktop-back-to-top-hotspot { z-index: 9; }
+
+/* 团队照片：独立图片，坐标由 HTML 的行内 style 决定。 */
+.about-page .replaceable-photo { position: absolute; z-index: 1; display: block; object-fit: cover; }

@@ -1,0 +1,47 @@
+/*
+ * company.html 専用样式（中文注释版）
+ * ============================================================================
+ * 【页面结构】
+ *   1280px 坐标画布（.company-page）
+ *   ├─ 底图 assets/images/company-bg.webp（色块、装饰）
+ *   ├─ 代表取缔役照片（.company-president，独立图片文件）
+ *   ├─ 谷歌地图（.company-map：静态图兜底 + iframe 覆盖）
+ *   └─ .desktop-text-layer  导航、标题、正文、页尾等可编辑文字
+ *
+ * 【可替换图片】
+ *   - 代表取缔役照片：assets/images/company-president.jpg
+ *   - 地图兜底图：assets/images/company-map-static.jpg
+ *   覆盖同名文件即可替换，无需改 HTML / CSS。
+ *
+ * 【修改地图地址】
+ *   编辑 assets/js/company-data.js 的 COMPANY_CONFIG.map.query（或 embedUrl），
+ *   刷新后地图即显示新地址；地址变更时建议同步替换上面的兜底图。
+ * ============================================================================
+ */
+
+/* 本页画布高度（设计稿原始高度）。 */
+.company-page { aspect-ratio: 1280 / 6197; }
+.company-page .desktop-canvas-inner,
+.company-page .desktop-graphics,
+.company-page .desktop-text-layer { height: 6197px; }
+.company-page .desktop-graphics { object-fit: cover; }
+
+/* 文字层里的链接：显示手型光标，悬停加下划线。 */
+.company-page .pdf-text[href] { cursor: pointer; }
+.company-page .pdf-nav-item:hover,
+.company-page .pdf-footer-link:hover { text-decoration: underline; }
+
+/* 代表取缔役照片：独立图片，坐标由 HTML 的行内 style 决定。 */
+.company-president { position: absolute; z-index: 2; display: block; object-fit: cover; }
+
+/* 地图容器：灰色底 + 裁切溢出。 */
+.company-map { position: absolute; z-index: 3; overflow: hidden; background: #b9b9b9; }
+
+/* 静态地图兜底：iframe 加载失败 / 无网络时仍能看到地图。 */
+.company-map-fallback { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* 谷歌地图 iframe：盖在兜底图之上，地址由 company-map.js 写入 src。 */
+.company-map-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+
+/* 页尾青色返回顶部热区需盖在文字层之上。 */
+.company-page .desktop-back-to-top-hotspot { z-index: 9; }

@@ -1,0 +1,237 @@
+/*
+ * 手机端设计稿视图（mobile-design.css）
+ * ============================================================================
+ * 【作用】
+ *   按「1202_Mobile version.pdf」手机设计稿（750px 宽 @2x）单列重排：
+ *   - 背景图形（色块 / 矢量）与案例图片都是独立文件，覆盖同名文件即可换图；
+ *   - 文字是可编辑 HTML（.m-text），坐标来自设计稿；
+ *   - 整个 750px 画布按屏宽等比缩放（由 assets/js/mobile-design.js 计算）。
+ *
+ * 【加载顺序】
+ *   必须在 style.css 与各页面 CSS 之后加载，用 !important 覆盖桌面端规则。
+ *
+ * 【断点】
+ *   ≤850px 显示手机设计稿视图，>850px 显示桌面端 1280px 画布。
+ * ============================================================================
+ */
+
+/* --------------------------------------------------------------------------
+   0. 视图切换：手机端隐藏桌面画布，显示设计稿视图
+   -------------------------------------------------------------------------- */
+@media (max-width: 850px) {
+  body .desktop-view { display: none !important; }
+  body .mobile-view { display: block !important; }
+}
+
+/* --------------------------------------------------------------------------
+   1. 设计稿画布基础结构
+   -------------------------------------------------------------------------- */
+
+/* 视图容器：裁掉横向溢出，背景为白。 */
+.mobile-design { width: 100%; overflow: hidden; background: #fff; }
+
+/* 单个设计稿版面：固定 750px 宽，由 JS 用 transform scale 等比缩放。 */
+.mobile-design .m-page {
+  position: relative;
+  width: 750px;
+  margin: 0 auto;
+  transform-origin: top left;
+}
+
+/* 背景图形层（色块 / 矢量 / 按钮底色）。 */
+.mobile-design .m-bg {
+  position: absolute; z-index: 0; top: 0; left: 0;
+  width: 750px; max-width: none; display: block;
+}
+
+/* 独立图片层（案例截图、插画）。 */
+.mobile-design .m-img { position: absolute; z-index: 1; display: block; max-width: none; }
+
+/* 文字层。 */
+.mobile-design .m-text-layer { position: absolute; z-index: 2; inset: 0; }
+
+/* 设计稿文字：绝对定位 + 关闭换行；字宽由 mobile-design.js 用 scaleX 校准。 */
+.mobile-design .m-text {
+  position: absolute; display: inline-block; margin: 0; padding: 0;
+  line-height: 1; white-space: pre; transform-origin: left top; font-synthesis: none;
+  color: inherit; text-decoration: none;
+}
+.mobile-design a.m-text { cursor: pointer; }
+.mobile-design .m-text[data-original-text="MENU"] { cursor: pointer; z-index: 5; }
+
+/* --------------------------------------------------------------------------
+   2. 脚本叠加的透明热区（由 mobile-design.js 创建）
+   -------------------------------------------------------------------------- */
+
+/* 头部电话图标：点击拨号。 */
+.md-phone-hotspot { position: absolute; z-index: 6; display: block; border-radius: 50%; }
+
+/* 头部 MENU 按钮：点击展开全站导航。 */
+.md-menu-btn { z-index: 8; }
+
+/* --------------------------------------------------------------------------
+   3. 展开的全站导航浮层（按设计稿 p4 样式）
+   -------------------------------------------------------------------------- */
+.md-nav {
+  position: fixed;
+  z-index: 10001;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: none;
+  overflow-y: auto;
+  padding: 20px 18px 40px;
+  background: #fff;
+}
+.md-nav.open { display: block; }
+
+.md-nav-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 12px 18px;
+  border-bottom: 1px solid #e6ecee;
+}
+.md-nav-brand { font-family: "Arial Narrow", sans-serif; font-size: 30px; font-weight: 900; color: #042e47; }
+
+.md-close {
+  border: 0; background: transparent; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; line-height: 1;
+  color: #042e47; padding: 0;
+}
+.md-close .md-x { font-size: 38px; font-weight: 300; line-height: 1; }
+.md-close small { font-size: 9px; letter-spacing: .08em; font-weight: 700; }
+
+/* 导航列表：单列，每项右侧带青色箭头。 */
+.md-nav-list { margin-top: 8px; }
+.md-nav-list a {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 17px 12px;
+  border-bottom: 1px solid #e6ecee;
+  font-size: 17px; font-weight: 700; color: #042e47; text-decoration: none;
+}
+.md-nav-list a::after { content: "＞"; color: #35c5d2; font-size: 17px; }
+
+/* 导航底部：橙色咨询按钮 + 电话信息。 */
+.md-nav-foot { text-align: center; padding: 30px 0 0; }
+.md-nav-foot .md-contact {
+  display: block; width: 88%; max-width: 420px; margin: 0 auto;
+  padding: 16px; border-radius: 999px;
+  background: #ff5800; color: #fff; font-weight: 700; font-size: 17px; text-decoration: none;
+}
+.md-tel-label { margin: 28px 0 6px; color: #66767d; font-size: 13px; }
+.md-tel { display: block; color: #042e47; font-size: 26px; font-weight: 700; text-decoration: none; }
+.md-tel-note { margin: 6px 0 0; color: #66767d; font-size: 12px; }
+
+/* --------------------------------------------------------------------------
+   4. FAQ 页：设计稿内分类 TAB 的选中标识
+   -------------------------------------------------------------------------- */
+.mobile-design .m-text[data-faq-tab] { cursor: pointer; }
+.mobile-design .m-text.faq-tab-active { text-decoration: underline; text-underline-offset: 6px; }
+
+/* --------------------------------------------------------------------------
+   5. CONTACT 页：真实可输入表单（叠加在设计稿输入框位置）
+   -------------------------------------------------------------------------- */
+.md-contact-form { position: absolute; z-index: 7; inset: 0; margin: 0; }
+.md-contact-form .md-ctl {
+  position: absolute; border: 1px solid #d7e3e8; border-radius: 8px;
+  background: rgba(255,255,255,.96); color: #042e47;
+  font-family: "Hiragino Sans","Noto Sans JP",sans-serif; outline: none;
+}
+.md-contact-form .md-ctl:focus { border-color: #35c5d2; box-shadow: 0 0 0 2px rgba(53,197,210,.2); }
+.md-contact-form .md-ctl.is-invalid:focus { border-color: #cf3f39; box-shadow: 0 0 0 3px rgba(207,63,57,.14); }
+.md-contact-form .md-ctl::placeholder { color: #9aa8ad; }
+.md-contact-form textarea.md-ctl { line-height: 1.6; }
+
+/* 提交按钮：透明背景 + 精确覆盖设计稿橙色底，避免出现两个按钮重影。 */
+.md-contact-form .md-ctl-submit {
+  position: absolute; border: 0; border-radius: 999px;
+  background: #ff5800; color: #fff; font-size: 28px; font-weight: 700;
+  font-family: "Hiragino Sans","Noto Sans JP",sans-serif; cursor: pointer;
+}
+.md-contact-form .md-ctl-submit:disabled { opacity: .68; cursor: wait; }
+.md-contact-form .contact-success {
+  left: 70px;
+  top: 2350px;
+  width: 610px;
+  max-width: none;
+  padding: 20px 22px;
+  transform: none;
+  font-size: 24px;
+}
+
+/* CONTACT 页固定头部（设计稿 p26 本身没有头部，脚本补一个与其它页一致的头）。 */
+.md-contact-header {
+  position: fixed; z-index: 9998; top: 0; left: 0; right: 0;
+  height: 88px; display: none; align-items: center; justify-content: space-between;
+  padding: 0 22px; background: #e8f6f8; border-bottom: 1px solid rgba(4,46,71,.06);
+}
+.md-ch-brand { font-family: "Arial Narrow",sans-serif; font-size: 1.9rem; font-weight: 900; color: #042e47; }
+.md-ch-phone {
+  width: 42px; height: 42px; margin-left: auto; margin-right: 18px;
+  border-radius: 50%; background: #ff5800; display: grid; place-items: center;
+}
+.md-ch-menu {
+  width: 34px; border: 0; background: transparent; padding: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+}
+.md-ch-menu span { display: block; height: 2px; width: 26px; background: #042e47; border-radius: 2px; }
+.md-ch-menu em { font-style: normal; font-size: 9px; font-weight: 800; letter-spacing: .1em; color: #042e47; }
+
+@media (max-width: 850px) {
+  .md-contact-header { display: flex; }
+  /* 固定头部会盖住内容，这里给手机视图留出等高上边距。 */
+  body:has(.md-contact-header) .mobile-design { padding-top: 88px; }
+}
+
+/* --------------------------------------------------------------------------
+   6. 案例详情页「一覧に戻る」按钮
+   --------------------------------------------------------------------------
+   设计稿文字只占按钮中间一小段，用 ::before 把点击区扩大到整个青色胶囊。
+   -------------------------------------------------------------------------- */
+.mobile-design a.m-text[data-original-text="一覧に戻る"]::before {
+  content: ""; position: absolute; z-index: 1;
+  left: -201px; top: -37px; width: 560px; height: 100px;
+}
+
+/* --------------------------------------------------------------------------
+   7. 首页 WORKS 案例横向轮播（由 mobile-design.js 叠加在设计稿静态图之上）
+   -------------------------------------------------------------------------- */
+.md-index-carousel {
+  overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none; -ms-overflow-style: none;
+  /* 明确声明横向手势用于本容器滚动，绕过 transform 缩放容器内原生触摸滚动失效的问题。
+     同时移除 scroll-snap：它与 JS 自动滚动相互吸附，会让滑动卡顿或被拉回。 */
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+}
+.md-index-carousel::-webkit-scrollbar { display: none; }
+.md-index-carousel-track { display: flex; gap: 24px; padding: 0 40px; width: max-content; height: 100%; }
+
+.md-index-carousel-card {
+  flex: 0 0 460px;
+  background: #fff; border-radius: 16px; padding: 14px;
+  text-decoration: none; color: #042e47;
+  box-shadow: 0 8px 24px rgba(4,46,71,.10);
+  /* 卡片是链接，禁止图片/链接被当作拖拽，避免横向滑动被识别为拖拽而失效。 */
+  -webkit-user-drag: none; user-select: none; -webkit-user-select: none;
+}
+.md-index-carousel-card img {
+  width: 100%; height: 660px; object-fit: cover;
+  border-radius: 10px; display: block; background: #f2f6f7;
+}
+.md-index-carousel-card h3 { margin: 20px 0 12px; font-size: 30px; font-weight: 700; }
+
+.md-ic-tags { display: flex; flex-wrap: wrap; gap: 10px; }
+.md-ic-tags span {
+  padding: 8px 18px; border: 1px solid #35c5d2; border-radius: 999px;
+  color: #35c5d2; font-size: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   8. 全站青色「返回顶部」圆形按钮（脚本叠加在每页最后一版面的页尾上方）
+   -------------------------------------------------------------------------- */
+.md-back-to-top {
+  display: grid; place-items: center;
+  border-radius: 50%; background: #35c5d2;
+  box-shadow: 0 4px 12px rgba(4,46,71,.18);
+  text-decoration: none; cursor: pointer;
+  transition: transform .2s ease, background .2s ease;
+}
+.md-back-to-top:hover { background: #2aa9b5; transform: translateY(-3px); }

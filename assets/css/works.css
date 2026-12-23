@@ -1,0 +1,49 @@
+/*
+ * works.html 専用样式（中文注释版）
+ * ============================================================================
+ * 【页面结构】
+ *   1280px 坐标画布（.works-page）
+ *   ├─ 底图 assets/images/works-bg.webp（色块、装饰）
+ *   ├─ .works-cases  案例容器（内容由 assets/js/works-cases-render.js 生成）
+ *   └─ .desktop-text-layer  导航、标题、页尾等可编辑文字
+ *
+ * 【案例数据】
+ *   业务软件 6 件 + Web 网站 10 件，全部来自 assets/js/works-cases-data.js。
+ *   增 / 删 / 改案例只需编辑该数据文件，本文件与渲染脚本无需改动。
+ * ============================================================================
+ */
+
+/* 本页画布高度（设计稿原始高度）。 */
+.works-page { aspect-ratio: 1280 / 6171; }
+.works-page .desktop-canvas-inner,
+.works-page .desktop-graphics,
+.works-page .desktop-text-layer { height: 6171px; }
+.works-page .desktop-graphics { object-fit: cover; }
+
+/* 文字层里的链接：显示手型光标，悬停加下划线。 */
+.works-page .pdf-text[href] { cursor: pointer; }
+.works-page .pdf-nav-item:hover,
+.works-page .pdf-footer-link:hover { text-decoration: underline; }
+
+/* --------------------------------------------------------------------------
+   案例容器：铺满整个画布的定位层。
+   容器本身不拦截点击（pointer-events:none），只有图片与按钮可点击。
+   -------------------------------------------------------------------------- */
+.works-cases { position: absolute; inset: 0; width: 1280px; height: 6171px; z-index: 3; pointer-events: none; }
+
+/* 案例截图：坐标与尺寸由数据文件的 img.{x,y,w,h} 决定。 */
+.works-case-image { position: absolute; display: block; object-fit: cover; pointer-events: auto; }
+
+/* 案例标题。 */
+.works-case-title { position: absolute; display: block; line-height: 1; white-space: pre; color: #646867; font-weight: 700; }
+
+/* 案例标签胶囊。 */
+.works-case-tag { position: absolute; display: inline-block; line-height: 1; white-space: pre; padding: 5px 15px; border-radius: 999px; background: #eef4f4; color: #666; font-size: 13px; }
+
+/* 「詳しく見る」青色按钮：坐标与尺寸由数据文件的 button.{x,y,w,h} 决定，
+   链接由 button.url 决定（外部站点自动新窗口打开）。 */
+.works-case-button { position: absolute; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; background: #35c5d2; color: #fff; font-size: 16px; text-decoration: none; pointer-events: auto; }
+.works-case-button:hover { background: #2ab2bf; }
+
+/* 页尾青色返回顶部热区需盖在案例层之上。 */
+.works-page .desktop-back-to-top-hotspot { z-index: 9; }

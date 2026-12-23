@@ -1,0 +1,30 @@
+/*
+ * service.html 専用样式（中文注释版）
+ * ============================================================================
+ * 【页面结构】
+ *   1280px 坐标画布（.service-page）
+ *   ├─ 底图 assets/images/service-bg.webp（色块、装饰、按钮底色）
+ *   ├─ 透明热区（.pdf-cta-hotspot：盖在底图里的按钮上）
+ *   └─ .desktop-text-layer  导航、标题、正文、按钮文字、页尾等可编辑文字
+ *
+ * 【按钮链接】
+ *   「制作プラン一覧」等按钮是底图里的胶囊 + 透明热区，链接写在 HTML 的 href 里。
+ * ============================================================================
+ */
+
+/* 本页画布高度（设计稿原始高度）。 */
+.service-page { aspect-ratio: 1280 / 8793; }
+.service-page .desktop-canvas-inner,
+.service-page .desktop-graphics,
+.service-page .desktop-text-layer { height: 8793px; }
+.service-page .desktop-graphics { object-fit: cover; }
+
+/* 文字层里的链接：显示手型光标，悬停加下划线。 */
+.service-page .pdf-text[href] { cursor: pointer; }
+.service-page .pdf-nav-item:hover,
+.service-page .pdf-footer-link:hover,
+.service-page .pdf-cta-label:hover { text-decoration: underline; }
+
+/* 电话胶囊与 CTA 按钮热区需盖在文字层之上。 */
+.service-page .pdf-phone-hotspot,
+.service-page .pdf-cta-hotspot { z-index: 9; }

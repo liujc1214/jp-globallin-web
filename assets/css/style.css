@@ -1,0 +1,414 @@
+/*
+  Global Lin 网站公共样式表（中文注释版）
+  ============================================================================
+  【本文件负责什么】
+    1. 全站设计变量（颜色 / 圆角 / 阴影）—— 改主题色只改 :root；
+    2. 基础重置与无障碍焦点样式；
+    3. 桌面端「PDF 坐标重建版」布局（1280px 固定画布 + 绝对定位文字层）；
+    4. 桌面端首页 WORKS 自动轮播；
+    5. 页尾青色「返回顶部」热区。
+
+  【本文件不负责什么】
+    - 各页面专属的画布高度、地图、表单、案例卡片 → 见 assets/css/<页面>.css；
+    - 手机端 750px 设计稿视图 → 见 assets/css/mobile-design.css；
+    - 页面文字内容 → 直接改对应的 .html 文件。
+
+  【日常修改位置】
+    改颜色      → 搜索 :root
+    改桌面版式  → 搜索「PDF 坐标重建版」
+    改轮播速度  → 搜索 desktop-works-move-right
+    改断点      → 搜索 @media (max-width: 850px)
+
+  【重要提醒】
+    桌面端所有文字都用 .pdf-text 绝对定位，坐标来自原始设计稿（1280px 宽）。
+    调整坐标前请先确认不会与 assets/images/desktop-graphics.webp 底图错位。
+  ============================================================================
+*/
+
+/* ==========================================================================
+   1. 全站设计变量（设计令牌）
+   --------------------------------------------------------------------------
+   集中管理主题色、正文色、圆角与阴影。修改这里即可统一全站配色。
+   标注「备用」的变量当前没有规则引用，保留是为了后续扩展时可直接使用。
+   ========================================================================== */
+:root {
+  --teal: #35c5d2;          /* 品牌青：主色 */
+  --teal-dark: #009eac;     /* 备用：深青 */
+  --teal-pale: #e0f6f8;     /* 浅青底色 */
+  --navy: #07344b;          /* 深蓝：导航与标题 */
+  --ink: #092f43;           /* 正文墨色 */
+  --muted: #66767d;         /* 备用：次要文字 */
+  --orange: #ff5b00;        /* 品牌橙：电话与 CTA */
+  --peach: #ffe7dc;         /* 备用：浅橙底色 */
+  --mist: #f0f0f0;          /* 备用：浅灰底色 */
+  --white: #ffffff;         /* 备用：纯白 */
+  --content: 1160px;        /* 备用：通用内容宽度 */
+  --radius-large: 42px;     /* 备用：大圆角 */
+  --shadow-soft: 0 18px 38px rgba(10, 61, 77, .12); /* 浮层阴影 */
+}
+
+/* ==========================================================================
+   2. 基础重置与全局约束
+   ========================================================================== */
+
+/* 统一盒模型，避免 padding / border 把元素撑出预期宽度。 */
+* { box-sizing: border-box; }
+
+/* 锚点跳转平滑滚动，并让目标区块与视口顶部保留 20px 间距。 */
+html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #fff;
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 全局禁止横向溢出：任何屏幕宽度与浏览器缩放下都不出现水平滚动条。 */
+html, body { max-width: 100%; overflow-x: hidden; }
+
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; }
+
+/* 移动端去掉点击时的灰色高亮块。 */
+button, a { -webkit-tap-highlight-color: transparent; }
+
+/* 键盘导航时的可见焦点框（无障碍）。 */
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #ffb17e; outline-offset: 4px; }
+
+/* ==========================================================================
+   3. 通用浮层：页面底部提示条
+   --------------------------------------------------------------------------
+   由 assets/js/main.js 与 assets/js/contact-form.js 写入文字并控制显示。
+   ========================================================================== */
+.toast {
+  position: fixed;
+  z-index: 80;
+  left: 50%;
+  bottom: 25px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #fff;
+  box-shadow: var(--shadow-soft);
+  font-size: .86rem;
+}
+
+/* ==========================================================================
+   4. 桌面端「PDF 坐标重建版」布局
+   --------------------------------------------------------------------------
+   - 画布基准宽度 1280px，与原始设计稿宽度一致；
+   - assets/images/<页面>-bg.webp 只保留非文字图形（色块、插画、按钮底色）；
+   - 所有需要阅读 / 编辑 / 点击的文字都是真实 HTML（.pdf-text 绝对定位）；
+   - 画布按 --pdf-page-scale 等比缩放（由 assets/js/pdf-desktop-layout.js 写入），
+     因此 851px~1279px 的桌面窗口会整体等比缩小，绝对定位元素不会错位。
+   ========================================================================== */
+
+/* 视图切换：桌面端显示 .desktop-view，手机端（≤850px）显示 .mobile-view。 */
+.desktop-view { display: block; width: 100%; }
+.mobile-view { display: none; }
+
+/* 画布外框：宽度最多 1280px，用 aspect-ratio 由宽度推算高度。 */
+.desktop-page {
+  position: relative;
+  width: min(100%, 1280px);
+  aspect-ratio: 1280 / 10839;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* 画布内容层：固定 1280px 宽，按 --pdf-page-scale 从左上角缩放。 */
+.desktop-canvas-inner {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1280px;
+  height: 10839px;
+  transform: scale(var(--pdf-page-scale, 1));
+  transform-origin: top left;
+}
+
+/* 底图：只含图形，不含正文；pointer-events:none 保证不挡住文字层的链接。 */
+.desktop-graphics {
+  position: absolute;
+  z-index: 0;
+  inset: 0 auto auto 0;
+  display: block;
+  width: 1280px;
+  height: 10839px;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* 文字层：承载全部 .pdf-text / .pdf-hotspot。 */
+.desktop-text-layer { position: absolute; z-index: 2; inset: 0; width: 1280px; height: 10839px; }
+
+/* 设计稿文字：绝对定位 + 关闭自动换行，字宽由 pdf-desktop-layout.js 用 scaleX 校准。 */
+.pdf-text {
+  position: absolute;
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  line-height: 1;
+  white-space: pre;
+  text-decoration: none;
+  letter-spacing: 0;
+  transform-origin: left top;
+  font-synthesis: none;
+}
+.pdf-text a { color: inherit; }
+
+/* 顶部导航项与分隔符：提高层级，避免被底图里的装饰图形盖住。 */
+.pdf-nav-item { z-index: 5; display: block; line-height: 1; text-decoration: none; }
+.pdf-nav-separator { z-index: 4; }
+
+/* 品牌字：强制窄体粗字，不受内联 font-family 影响。 */
+.pdf-brand {
+  z-index: 5;
+  font-family: "Arial Narrow", "Roboto Condensed", "Noto Sans", sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: .01em;
+}
+
+/* 透明点击热区：盖在底图里的按钮 / 电话胶囊上，提供可点击与可聚焦区域。 */
+.pdf-hotspot {
+  position: absolute;
+  z-index: 8;
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pdf-hotspot:focus-visible { outline: 2px solid #0b6dca; outline-offset: 2px; }
+.pdf-hotspot:hover { filter: brightness(.98); }
+
+/* 热区内的文字标签（CTA 按钮文字、电话号码）。 */
+.pdf-cta-label, .pdf-phone-label { position: absolute; display: inline-block; line-height: 1; white-space: pre; transform-origin: left top; }
+
+/* 页尾链接与品牌 / 电话：悬停加下划线提示可点击。 */
+.pdf-footer-link { z-index: 6; text-decoration: none; }
+.pdf-footer-link:hover, .pdf-nav-item:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pdf-footer-brand, .pdf-footer-phone { z-index: 6; }
+
+/* 页内锚点：1×1 透明占位，仅用于菜单 / CTA 的 #anchor 跳转定位。 */
+.desktop-section-anchor { position: absolute; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* ==========================================================================
+   4b. 案例详情页共用布局（oa / xuetou / haomibo / nitang / mimamori / lineapp / plan）
+   --------------------------------------------------------------------------
+   这 7 个页面结构完全相同（1280px 画布 + 背景底图 + 独立案例图 + 文字层），
+   唯一差别是画布高度。高度由各页面自己的 CSS 用 --case-h 变量声明，例如：
+
+       assets/css/oa.css →  :root { --case-h: 3541px; }
+
+   这样新增案例详情页时只需复制 HTML、设置 --case-h，无需再复制一整套规则。
+   ========================================================================== */
+
+/* 详情页不使用 aspect-ratio 撑高，改为由内容（--case-h）决定高度。 */
+.case-page { overflow: visible; aspect-ratio: auto; height: auto; min-height: 0; }
+
+/* 画布：取消等比缩放（详情页不缩放），高度取 --case-h。 */
+.case-page .desktop-canvas-inner { position: relative; height: var(--case-h); transform: none; }
+.case-page .desktop-graphics { height: var(--case-h); }
+.case-page .desktop-text-layer { height: var(--case-h); }
+
+/* 独立案例图片层：图片可整块替换（覆盖 assets/images/<页面>-card-N.webp）。 */
+.case-images {
+  position: absolute; inset: 0;
+  width: 1280px; height: var(--case-h);
+  z-index: 1; pointer-events: none;
+}
+.case-img { position: absolute; display: block; }
+
+.case-page .pdf-text[href] { cursor: pointer; }
+.case-page .pdf-nav-item:hover,
+.case-page .pdf-footer-link:hover { text-decoration: underline; }
+
+/* 「一覧に戻る」按钮：文字透明，只保留底图里的青色胶囊外观。 */
+.oa-back-btn { display: inline-block; background: transparent; color: #fff !important; }
+
+/* 手机断点：隐藏桌面画布，交给 assets/css/mobile-design.css 的设计稿视图。 */
+@media (max-width: 850px) {
+  .desktop-view { display: none; }
+  .mobile-view { display: block; }
+}
+
+/* ==========================================================================
+   5. 桌面端首页 WORKS 自动轮播
+   --------------------------------------------------------------------------
+   - 定位、卡片宽高对应设计稿坐标（视窗 top:6750px，高 545px）；
+   - 卡片由 assets/js/works-carousel.js 读取 works-data.js 后动态生成；
+   - 鼠标悬停 / 键盘焦点进入时暂停，离开后继续；
+   - 滚动距离由 --works-shift 决定（JS 按案例数量写入），改案例数量无需改 CSS。
+   ========================================================================== */
+
+/* 轮播视窗：左右贴合 1280px 画布，超出部分裁切，不会把页面撑宽。 */
+.desktop-works-marquee {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: 6750px;
+  width: auto;
+  max-width: none;
+  height: 545px;
+  box-sizing: border-box;
+  overflow: hidden;
+  overflow: clip;
+  contain: paint;
+  background: linear-gradient(180deg, #f6f6f6 0, #f4f4f4 38px, #eeeeee 82px, #eeeeee 100%);
+}
+
+/* 轨道：渲染三组相同卡片实现无缝循环；left:-170px 为设计稿起始偏移。 */
+.desktop-works-track {
+  position: absolute;
+  left: -170px;
+  top: 29px;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  width: max-content;
+  max-width: none;
+  animation: desktop-works-move-right 46s linear infinite;
+  will-change: transform;
+}
+.desktop-works-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+/* 单张卡片：宽 286px，图片区 286×354。 */
+.desktop-work-card {
+  display: block;
+  flex: 0 0 286px;
+  width: 286px;
+  color: #666;
+  text-decoration: none;
+  cursor: pointer;
+}
+.desktop-work-image {
+  display: block;
+  width: 286px;
+  height: 354px;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 3px solid #fff;
+  border-radius: 14px;
+  background: #fff;
+}
+.desktop-work-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: top center;
+}
+/* 悬停 / 键盘聚焦时用青色描边提示可点击。 */
+.desktop-work-card:hover .desktop-work-image,
+.desktop-work-card:focus-visible .desktop-work-image {
+  box-shadow: 0 0 0 3px rgba(53, 197, 210, .55);
+}
+.desktop-work-card:focus-visible { outline: none; }
+
+/* 卡片下方文字：公司名 + 标签胶囊（独立 HTML，不烘焙在图片里）。 */
+.desktop-work-info {
+  display: block;
+  margin-top: 56px;
+  padding-left: 16px;
+  white-space: nowrap;
+}
+.desktop-work-name {
+  display: block;
+  color: #666;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.desktop-work-tags {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.desktop-work-tags > span {
+  display: inline-block;
+  padding: 5px 15px;
+  border-radius: 999px;
+  background: #fff;
+  color: #777;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 14px;
+  letter-spacing: .4px;
+}
+
+/* 悬停 / 聚焦暂停滚动。 */
+.desktop-works-marquee:hover .desktop-works-track,
+.desktop-works-marquee:focus-within .desktop-works-track {
+  animation-play-state: paused;
+}
+
+/* 循环动画：从「左移一组宽度」滚回原点。--works-shift 由 JS 按案例数计算。 */
+@keyframes desktop-works-move-right {
+  from { transform: translateX(calc(-1 * var(--works-shift, 1224px))); }
+  to   { transform: translateX(0); }
+}
+
+/* ==========================================================================
+   6. 页尾青色「返回顶部」热区
+   --------------------------------------------------------------------------
+   保留底图里的箭头图形，只叠加一个透明可点击链接（点击逻辑在
+   assets/js/pdf-desktop-layout.js）。
+   ========================================================================== */
+.desktop-back-to-top-hotspot {
+  position: absolute;
+  z-index: 30;
+  left: 44px;
+  top: 10438px;
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+.desktop-back-to-top-hotspot:focus-visible {
+  outline: 3px solid #06334b;
+  outline-offset: 3px;
+}
+
+/* 手机端：桌面轮播与返回顶部热区都随 .desktop-view 一起隐藏。 */
+@media (max-width: 850px) {
+  .desktop-works-marquee,
+  .desktop-back-to-top-hotspot { display: none; }
+}
+
+/* ==========================================================================
+   7. 减少动态效果（无障碍）
+   --------------------------------------------------------------------------
+   用户在系统里开启「减少动态效果」时：关闭平滑滚动与所有动画 / 过渡，
+   轮播停在设计稿起始位置。
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .desktop-works-track { animation: none; transform: translateX(-170px); }
+}
